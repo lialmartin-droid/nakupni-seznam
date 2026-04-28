@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nákupní seznam</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background:#f5f5f5;
+  padding:10px;
+}
+
+.app { max-width:480px; margin:auto; }
+
+.tabs { display:flex; gap:5px; margin-bottom:10px; }
+.tabs button {
+  flex:1; padding:12px; border:none; border-radius:10px; background:#ddd; font-weight:bold;
+}
+.tabs .active { background:#4CAF50; color:white; }
+
+.card {
+  background:white;
+  padding:15px;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  margin-bottom:10px;
+}
+
+.input-row { display:flex; gap:5px; }
+input {
+  flex:2; padding:10px; border-radius:10px; border:1px solid #ddd;
+}
+
+.add-btn {
+  background:#4CAF50; color:white; border:none; padding:10px 15px; border-radius:10px;
+}
+
+.suggestions div {
+  padding:8px; border-bottom:1px solid #eee; cursor:pointer;
+}
+.suggestions div:hover { background:#eee; }
+
+.category {
+  font-weight:bold;
+  margin-top:15px;
+  font-size:18px;
+}
+
+.item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  margin:8px 0;
+}
+
+.count { display:flex; gap:5px; }
+.count button { padding:5px 10px; border:none; border-radius:6px; }
+
+.cart-btn { background:#4CAF50; color:white; border:none; padding:6px 10px; border-radius:8px; }
+.back-btn { background:#ccc; border:none; padding:6px 10px; border-radius:8px; }
+.delete-btn { background:#ff4d4d; color:white; border:none; padding:6px 10px; border-radius:8px; }
+
+select { border-radius:6px; }
+
+.done { text-decoration:line-through; color:gray; }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="tabs">
+  <button id="tabList" class="active" onclick="switchTab('list')">📋 Seznam</button>
+  <button id="tabCart" onclick="switchTab('cart')">🧺 Košík</button>
+</div>
+
+<div class="card">
+  <div class="input-row">
+    <input id="itemInput" placeholder="Např. mléko..." oninput="showSuggestions()">
+    <button class="add-btn" onclick="addItem()">Přidat</button>
+  </div>
+  <div id="suggestions" class="suggestions"></div>
+</div>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("data")) || [];
+let learned = JSON.parse(localStorage.getItem("learned")) || {};
+let currentTab = "list";
+
+// kategorie + ikony
+const categories = ["Ovoce","Zelenina","Pití","Mléčné výrobky","Pečivo","Maso","Drogerie","Ostatní"];
+
+const icons = {
+  "Ovoce":"🍎","Zelenina":"🥕","Pití":"🥤","Mléčné výrobky":"🧀",
+  "Pečivo":"🥐","Maso":"🥩","Drogerie":"🧴","Ostatní":"📦"
+};
+
+// chytré části slov
+const smartMap = [
+  {key:"mlék",cat:"Mléčné výrobky"},
+  {key:"sýr",cat:"Mléčné výrobky"},
+  {key:"jabl",cat:"Ovoce"},
+  {key:"banán",cat:"Ovoce"},
+  {key:"mrk",cat:"Zelenina"},
+  {key:"bramb",cat:"Zelenina"},
+  {key:"kuř",cat:"Maso"},
+  {key:"šunk",cat:"Maso"},
+  {key:"chleb",cat:"Pečivo"},
+  {key:"rohl",cat:"Pečivo"},
+  {key:"vod",cat:"Pití"},
+  {key:"cola",cat:"Pití"},
+  {key:"šamp",cat:"Drogerie"}
+];
+
+function save(){ localStorage.setItem("data", JSON.stringify(items)); }
+function saveLearned(){ localStorage.setItem("learned", JSON.stringify(learned)); }
+
+function switchTab(tab){
+  currentTab = tab;
+  tabList.classList.toggle("active", tab==="list");
+  tabCart.classList.toggle("active", tab==="cart");
+  render();
+}
+
+// určení kategorie
+function getCategory(text){
+  const t = text.toLowerCase();
+
+  if(learned[t]) return learned[t];
+
+  for(let m of smartMap){
+    if(t.includes(m.key)) return m.cat;
+  }
+
+  return "Ostatní";
+}
+
+// učení
+function learn(text,cat){
+  learned[text.toLowerCase()] = cat;
+  saveLearned();
+}
+
+// přidání (se slučováním)
+function addItem(textInput=null){
+  const text = (textInput || itemInput.value).trim();
+  if(!text) return;
+
+  // 🔥 sloučení stejné položky
+  const existing = items.find(i => i.text.toLowerCase() === text.toLowerCase() && !i.done);
+  if(existing){
+    existing.count++;
+  } else {
+    items.push({
+      text,
+      category:getCategory(text),
+      done:false,
+      count:1
+    });
+  }
+
+  itemInput.value="";
+  suggestions.innerHTML="";
+  save();
+  render();
+}
+
+// pohyb
+function moveToCart(i){ items[i].done=true; save(); render(); }
+function moveBack(i){ items[i].done=false; save(); render(); }
+
+// počet
+function changeCount(i,d){
+  items[i].count += d;
+  if(items[i].count < 1) items[i].count = 1;
+  save(); render();
+}
+
+// smazání
+function deleteItem(i){
+  items.splice(i,1);
+  save(); render();
+}
+
+// změna kategorie
+function changeCategory(i,newCat){
+  items[i].category = newCat;
+  learn(items[i].text,newCat);
+  save(); render();
+}
+
+// našeptávání
+function showSuggestions(){
+  const val = itemInput.value.toLowerCase();
+  suggestions.innerHTML = "";
+  if(!val) return;
+
+  const pool = new Set([
+    ...Object.keys(learned),
+    ...smartMap.map(i=>i.key)
+  ]);
+
+  pool.forEach(word=>{
+    if(word.includes(val) || val.includes(word)){
+      const div = document.createElement("div");
+      div.textContent = word;
+      div.onclick = ()=>addItem(word);
+      suggestions.appendChild(div);
+    }
+  });
+}
+
+// render
+function render(){
+  content.innerHTML = "";
+
+  const filtered = items.filter(i =>
+    currentTab==="list" ? !i.done : i.done
+  );
+
+  categories.forEach(cat=>{
+    const catItems = filtered.filter(i=>i.category===cat);
+    if(!catItems.length) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("div");
+    title.className = "category";
+    title.textContent = icons[cat]+" "+cat;
+    card.appendChild(title);
+
+    catItems.forEach(item=>{
+      const i = items.indexOf(item);
+
+      const row = document.createElement("div");
+      row.className = "item";
+
+      const name = document.createElement("span");
+      name.textContent = item.text;
+      name.className = item.done ? "done" : "";
+
+      // dropdown
+      const select = document.createElement("select");
+      categories.forEach(c=>{
+        const opt=document.createElement("option");
+        opt.value=c;
+        opt.textContent=c;
+        if(c===item.category) opt.selected=true;
+        select.appendChild(opt);
+      });
+      select.onchange = ()=>changeCategory(i,select.value);
+
+      // count
+      const count = document.createElement("div");
+      count.className="count";
+
+      const minus = document.createElement("button");
+      minus.textContent="-";
+      minus.onclick=()=>changeCount(i,-1);
+
+      const num = document.createElement("span");
+      num.textContent=item.count;
+
+      const plus = document.createElement("button");
+      plus.textContent="+";
+      plus.onclick=()=>changeCount(i,1);
+
+      count.appendChild(minus);
+      count.appendChild(num);
+      count.appendChild(plus);
+
+      // tlačítko
+      const cart = document.createElement("button");
+      if(!item.done){
+        cart.textContent="🛒";
+        cart.className="cart-btn";
+        cart.onclick=()=>moveToCart(i);
+      } else {
+        cart.textContent="↩";
+        cart.className="back-btn";
+        cart.onclick=()=>moveBack(i);
+      }
+
+      const del = document.createElement("button");
+      del.textContent="❌";
+      del.className="delete-btn";
+      del.onclick=()=>deleteItem(i);
+
+      row.appendChild(name);
+      row.appendChild(select);
+      row.appendChild(count);
+      row.appendChild(cart);
+      row.appendChild(del);
+
+      card.appendChild(row);
+    });
+
+    content.appendChild(card);
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
