@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nákupní seznam</title>
+<style>
+:root{
+  --bg1:#fff7ed;
+  --bg2:#eef9f2;
+  --bg3:#eef4ff;
+  --card:#ffffff;
+  --text:#182230;
+  --muted:#667085;
+  --soft:#f2f4f7;
+  --line:#e4e7ec;
+  --primary:#16a34a;
+  --primary2:#0ea5e9;
+  --danger:#ef4444;
+  --amber:#f59e0b;
+  --shadow:0 18px 45px rgba(24,34,48,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 15% 0%, #ffe4c7 0 220px, transparent 360px),
+    radial-gradient(circle at 100% 10%, #d7f7e3 0 230px, transparent 390px),
+    linear-gradient(145deg,var(--bg1),var(--bg2) 48%,var(--bg3));
+}
+.app{
+  max-width:760px;
+  margin:0 auto;
+  padding:14px 12px 96px;
+}
+.hero{
+  position:relative;
+  overflow:hidden;
+  border-radius:30px;
+  color:white;
+  padding:22px 18px;
+  background:linear-gradient(135deg,#0f9f5f,#0ea5e9 60%,#6366f1);
+  box-shadow:var(--shadow);
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  inset:-50px -40px auto auto;
+  width:190px;height:190px;border-radius:50%;
+  background:rgba(255,255,255,.18);
+}
+.hero h1{margin:0;font-size:30px;letter-spacing:-.5px}
+.hero p{margin:7px 0 0;opacity:.92;font-size:14px;line-height:1.35}
+.hero-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:18px;
+}
+.hero-stat{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:19px;
+  padding:11px 9px;
+}
+.hero-stat b{display:block;font-size:22px}
+.hero-stat span{font-size:12px;opacity:.92}
+.card{
+  background:rgba(255,255,255,.88);
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:26px;
+  box-shadow:var(--shadow);
+  padding:14px;
+  margin-top:12px;
+  backdrop-filter:blur(14px);
+}
+.addbox{
+  display:grid;
+  grid-template-columns:1fr 86px;
+  gap:9px;
+}
+input,select,button{
+  font:inherit;
+}
+input,select{
+  width:100%;
+  border:1px solid var(--line);
+  background:white;
+  color:var(--text);
+  border-radius:18px;
+  padding:13px 14px;
+  min-height:50px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#86efac;
+  box-shadow:0 0 0 4px rgba(22,163,74,.12);
+}
+button{
+  border:0;
+  border-radius:18px;
+  padding:12px 14px;
+  min-height:46px;
+  font-weight:850;
+  cursor:pointer;
+}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#22c55e);color:white}
+.btn-soft{background:#eef6f0;color:#137347}
+.btn-ghost{background:#f2f4f7;color:#344054}
+.btn-danger{background:#fee4e2;color:#b42318}
+.btn-amber{background:#fff3d6;color:#a15c00}
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:9px;
+}
+.detect{
+  margin-top:9px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-radius:999px;
+  background:#f2f4f7;
+  color:#475467;
+  padding:7px 10px;
+  font-size:13px;
+  font-weight:750;
+}
+.quick-title{
+  margin:14px 2px 8px;
+  color:#475467;
+  font-size:13px;
+  font-weight:850;
+}
+.quick{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:1px 0 5px;
+  scrollbar-width:none;
+}
+.quick::-webkit-scrollbar{display:none}
+.quick button{
+  white-space:nowrap;
+  background:white;
+  color:#17633b;
+  border:1px solid #d9f0df;
+  box-shadow:0 5px 15px rgba(24,34,48,.06);
+}
+.toolbar{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:9px;
+}
+.seg{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  margin-top:10px;
+  background:#f2f4f7;
+  padding:6px;
+  border-radius:20px;
+}
+.seg button{
+  background:transparent;
+  color:#667085;
+  min-height:40px;
+  padding:8px;
+}
+.seg button.active{
+  background:white;
+  color:#137347;
+  box-shadow:0 5px 14px rgba(24,34,48,.08);
+}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  margin-bottom:8px;
+}
+.section-head h2{
+  margin:0;
+  font-size:18px;
+}
+.group{
+  overflow:hidden;
+}
+.group+.group{margin-top:12px}
+.group-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 2px;
+  font-size:18px;
+  font-weight:950;
+}
+.item{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:10px;
+  align-items:center;
+  background:white;
+  border:1px solid #edf1f5;
+  border-radius:20px;
+  padding:10px;
+  margin-bottom:8px;
+  box-shadow:0 8px 20px rgba(24,34,48,.045);
+}
+.check{
+  width:42px;height:42px;border-radius:15px;
+  display:grid;place-items:center;
+  background:#ecfdf3;
+  color:#15803d;
+  font-size:20px;
+  font-weight:950;
+}
+.done .check{background:#e0f2fe;color:#0284c7}
+.name{
+  font-weight:950;
+  overflow-wrap:anywhere;
+}
+.meta{
+  margin-top:3px;
+  color:#667085;
+  font-size:13px;
+}
+.item-actions{
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+.iconbtn{
+  width:38px;
+  min-height:38px;
+  padding:0;
+  border-radius:14px;
+}
+.empty{
+  text-align:center;
+  color:#667085;
+  padding:30px 12px;
+  line-height:1.45;
+}
+.drawer{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+.category-chip{
+  text-align:left;
+  background:white;
+  border:1px solid var(--line);
+  color:#344054;
+  min-height:48px;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:88px;
+  transform:translateX(-50%);
+  background:#182230;
+  color:white;
+  padding:11px 15px;
+  border-radius:999px;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  z-index:20;
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1}
+.nav{
+  position:fixed;
+  left:50%;
+  bottom:12px;
+  transform:translateX(-50%);
+  width:min(760px,calc(100% - 24px));
+  z-index:10;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  padding:8px;
+  border-radius:25px;
+  background:rgba(255,255,255,.92);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 35px rgba(24,34,48,.18);
+  backdrop-filter:blur(18px);
+}
+.nav button{
+  background:transparent;
+  color:#667085;
+  padding:9px 6px;
+  min-height:46px;
+  font-size:13px;
+}
+.nav button.active{
+  background:linear-gradient(135deg,#16a34a,#22c55e);
+  color:white;
+}
+.hidden{display:none!important}
+@media(max-width:560px){
+  .app{padding-left:10px;padding-right:10px}
+  .hero h1{font-size:25px}
+  .hero-grid{gap:7px}
+  .hero-stat b{font-size:19px}
+  .row{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr}
+  .item{grid-template-columns:auto 1fr}
+  .item-actions{grid-column:1/3;justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <h1>🛒 Nákupní seznam</h1>
+    <p>Piš jen název zboží. Aplikace sama pozná kategorii, jednotku a seřadí položky podle typu nákupu.</p>
+    <div class="hero-grid">
+      <div class="hero-stat"><b id="statOpen">0</b><span>čeká koupit</span></div>
+      <div class="hero-stat"><b id="statDone">0</b><span>koupeno</span></div>
+      <div class="hero-stat"><b id="statCats">0</b><span>kategorií</span></div>
+    </div>
+  </section>
+
+  <section id="addCard" class="card">
+    <div class="addbox">
+      <input id="itemInput" placeholder="Např. mléko, granule, jar..." autocomplete="off">
+      <button class="btn-primary" onclick="addItem()">Přidat</button>
+    </div>
+    <div class="row">
+      <input id="qtyInput" type="number" min="1" step="1" value="1" aria-label="Množství">
+      <select id="unitInput"></select>
+    </div>
+    <div class="detect">
+      <span class="pill" id="detectedCategory">📦 Ostatní</span>
+      <span class="pill" id="detectedHint">Chytré zařazení zapnuto</span>
+    </div>
+    <div class="quick-title">Rychlé přidání</div>
+    <div class="quick" id="quickItems"></div>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <input id="searchInput" placeholder="Hledat položku nebo kategorii..." oninput="render()">
+      <button class="btn-ghost" onclick="clearDone()">Vyčistit koupené</button>
+    </div>
+    <div class="seg">
+      <button id="filterOpen" class="active" onclick="setView('open')">Koupit</button>
+      <button id="filterAll" onclick="setView('all')">Vše</button>
+      <button id="filterDone" onclick="setView('done')">Koupeno</button>
+    </div>
+  </section>
+
+  <main id="content"></main>
+
+  <section id="categoriesCard" class="card hidden">
+    <div class="section-head">
+      <h2>🧠 Slovník zboží</h2>
+      <span class="pill" id="dictCount">0 slov</span>
+    </div>
+    <p style="margin:0 0 12px;color:#667085;line-height:1.45">Aplikace má předvyplněný slovník běžných potravin, drogerie, domácnosti, zvířat, zahrady, lékárny i věcí pro děti. Když napíšeš něco nového, pokusí se to poznat podle části slova.</p>
+    <div class="drawer" id="categoryOverview"></div>
+  </section>
+</div>
+
+<nav class="nav">
+  <button id="navList" class="active" onclick="showPage('list')">📝 Seznam</button>
+  <button id="navFast" onclick="showPage('fast')">⚡ Rychle</button>
+  <button id="navDict" onclick="showPage('dict')">🧠 Slovník</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "nakupniSeznam_auto_v3";
+
+const CATEGORIES = [
+  ["Ovoce","🍎"],["Zelenina","🥕"],["Pečivo","🥐"],["Mléčné a vejce","🥛"],["Maso a uzeniny","🥩"],
+  ["Ryby","🐟"],["Trvanlivé","🥫"],["Těstoviny a přílohy","🍚"],["Sladké a slané","🍫"],["Nápoje","🥤"],
+  ["Mražené","🧊"],["Hotová jídla","🍲"],["Drogerie","🧴"],["Úklid","🧽"],["Papír a hygienické","🧻"],
+  ["Děti","🍼"],["Zvířata","🐾"],["Lékárna","💊"],["Domácnost","🏠"],["Zahrada","🌱"],["Ostatní","📦"]
+];
+
+const UNITS = ["ks","bal.","kg","g","l","ml","láhev","plech.","krab.","sáček","role"];
+
+const GOODS = {
+"Ovoce":["jablko","jablka","banán","banány","pomeranč","pomeranče","mandarinka","mandarinky","citron","citrony","limetka","grep","hruška","hrušky","švestky","meruňky","broskve","nektarinky","jahody","maliny","borůvky","ostružiny","hrozny","meloun","ananas","mango","kiwi","avokádo"],
+"Zelenina":["brambory","cibule","česnek","mrkev","petržel","celer","rajče","rajčata","okurka","paprika","salát","ledový salát","zelí","kysané zelí","kapusta","květák","brokolice","cuketa","lilek","ředkvičky","pórek","špenát","dýně","batáty","houby","žampiony"],
+"Pečivo":["rohlík","rohlíky","chleba","chléb","houska","housky","bageta","toustový chléb","toastový chléb","vánočka","mazanec","croissant","koláč","kobliha","strouhanka","tortilla","wrap","bulka"],
+"Mléčné a vejce":["mléko","máslo","sýr","eidam","gouda","niva","tvaroh","jogurt","smetana","zakysaná smetana","šlehačka","kefír","podmáslí","lučina","žervé","mozzarella","hermelín","vejce","vajíčka","termix","pribináček"],
+"Maso a uzeniny":["kuře","kuřecí","vepřové","hovězí","krůtí","kachna","mleté maso","šunka","salám","klobása","párek","párky","slanina","uzené","játrovka","paštika","řízek","karbanátek"],
+"Ryby":["losos","tuňák","sardinky","makrela","kapr","treska","rybí prsty","filé","zavináče","sleď"],
+"Trvanlivé":["mouka","cukr","sůl","pepř","olej","ocet","kečup","hořčice","majonéza","tatarka","med","džem","marmeláda","konzerva","fazole","čočka","cizrna","hrášek v plechu","kukuřice","protlak","rajčata v plechu","ovesné vločky","kakao","káva","čaj","piškoty","droždí","prášek do pečiva","vanilkový cukr"],
+"Těstoviny a přílohy":["rýže","těstoviny","špagety","kolínka","vrtule","kuskus","bulgur","bramborová kaše","knedlík","gnocchi","nudle","instantní nudle","pohanka","jáhly","krupice"],
+"Sladké a slané":["čokoláda","sušenky","oplatky","bonbony","žvýkačky","chipsy","křupky","tyčinky","oříšky","arašídy","popcorn","lentilky","zmrzlina"],
+"Nápoje":["voda","minerálka","džus","šťáva","sirup","cola","kofola","limonáda","tonic","energetický nápoj","pivo nealko","víno nealko"],
+"Mražené":["mražená zelenina","hranolky","pizza","nanuk","zmrzlina","mražené ovoce","mražený špenát","mražené ryby","mražené kuře"],
+"Hotová jídla":["polévka","hotovka","salát hotový","pomazánka","sendvič","bageta plněná","sushi","tortellini","ravioli"],
+"Drogerie":["šampon","sprchový gel","mýdlo","zubní pasta","kartáček","ústní voda","deodorant","gel na holení","žiletky","krém","vatové tyčinky","vatové tampony","vložky","tampony","plenky dospělí"],
+"Úklid":["jar","savo","čistič","houbičky","hadřík","utěrka","prací prášek","gel na praní","aviváž","tablety do myčky","sůl do myčky","leštidlo","pytle na odpad","sáčky do koše","rukavice","mop"],
+"Papír a hygienické":["toaletní papír","kapesníky","papírové utěrky","ubrousky","vlhčené ubrousky","alobal","pečicí papír","potravinová fólie"],
+"Děti":["pleny","plenky","sunarek","příkrm","kojenecká voda","dětská výživa","vlhčené ubrousky děti","dudlík","kaše dětská"],
+"Zvířata":["granule","konzerva pro psa","konzerva pro kočku","kapsičky","stelivo","písek pro kočky","seno","krmivo","pamlsky","obojek","vodítko"],
+"Lékárna":["paralen","ibalgin","acylpyrin","náplast","obvaz","dezinfekce","kapky do nosu","sirup proti kašli","vitamíny","teploměr","hořčík","živočišné uhlí"],
+"Domácnost":["baterie","žárovka","svíčka","zápalky","zapalovač","kolíčky","provázek","lepidlo","izolepa","šroubky","utěrky kuchyňské"],
+"Zahrada":["zemina","substrát","hnojivo","semínka","květináč","rukavice zahradní","postřik","mulč","truhlík","sazenice"],
+"Ostatní":[]
+};
+
+const KEYWORDS = [];
+for(const [cat, arr] of Object.entries(GOODS)){
+  arr.forEach(name => KEYWORDS.push([normalize(name), cat]));
+}
+KEYWORDS.push(
+  ["mlik","Mléčné a vejce"],["mleko","Mléčné a vejce"],["jogur","Mléčné a vejce"],["vaj","Mléčné a vejce"],
+  ["rohl","Pečivo"],["chleb","Pečivo"],["peciv","Pečivo"],
+  ["bramb","Zelenina"],["cibul","Zelenina"],["rajc","Zelenina"],["okurk","Zelenina"],
+  ["banan","Ovoce"],["jabl","Ovoce"],["citro","Ovoce"],
+  ["kure","Maso a uzeniny"],["sunk","Maso a uzeniny"],["salam","Maso a uzeniny"],["parek","Maso a uzeniny"],
+  ["ryb","Ryby"],["losos","Ryby"],["tunak","Ryby"],
+  ["ryze","Těstoviny a přílohy"],["testovin","Těstoviny a přílohy"],
+  ["mraz","Mražené"],["hranol","Mražené"],
+  ["sampon","Drogerie"],["zubni","Drogerie"],["mydlo","Drogerie"],
+  ["toalet","Papír a hygienické"],["kapesn","Papír a hygienické"],["uter","Papír a hygienické"],
+  ["jar","Úklid"],["savo","Úklid"],["pran","Úklid"],["myck","Úklid"],
+  ["granul","Zvířata"],["kapsick","Zvířata"],["steliv","Zvířata"],
+  ["paralen","Lékárna"],["ibalgin","Lékárna"],["naplast","Lékárna"],
+  ["bateri","Domácnost"],["zarov","Domácnost"],
+  ["substr","Zahrada"],["hnoj","Zahrada"],["zemin","Zahrada"]
+);
+
+let state = load();
+let view = "open";
+let page = "list";
+
+function defaultState(){
+  return {items:[], customWords:{}};
+}
+function load(){
+  try{return {...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")};}
+  catch(e){return defaultState();}
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function normalize(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+function icon(cat){
+  return (CATEGORIES.find(c=>c[0]===cat)||["Ostatní","📦"])[1];
+}
+function guessCategory(text){
+  const n = normalize(text);
+  if(!n) return "Ostatní";
+  if(state.customWords[n]) return state.customWords[n];
+
+  let best = null;
+  for(const [key,cat] of KEYWORDS){
+    if(!key) continue;
+    if(n === key) return cat;
+    if(n.includes(key) || key.includes(n)){
+      if(!best || key.length > best[0].length) best = [key,cat];
+    }
+  }
+  return best ? best[1] : "Ostatní";
+}
+function guessUnit(text){
+  const c = guessCategory(text);
+  const n = normalize(text);
+  if(["mléko","voda","minerálka","džus","olej","ocet","sirup","limonáda","cola","kofola"].some(x=>n.includes(normalize(x)))) return "l";
+  if(["brambory","cibule","mrkev","jablka","banány","mouka","cukr","sůl","rýže"].some(x=>n.includes(normalize(x)))) return "kg";
+  if(["toaletní papír","papírové utěrky"].some(x=>n.includes(normalize(x)))) return "bal.";
+  if(["Nápoje"].includes(c)) return "láhev";
+  return "ks";
+}
+function fillUnits(){
+  unitInput.innerHTML = UNITS.map(u=>`<option value="${u}">${u}</option>`).join("");
+}
+function updateDetection(){
+  const text = itemInput.value.trim();
+  const cat = guessCategory(text);
+  detectedCategory.textContent = icon(cat)+" "+cat;
+  if(text) unitInput.value = guessUnit(text);
+}
+function addItem(nameFromQuick){
+  const text = String(nameFromQuick || itemInput.value).trim();
+  if(!text) return;
+  const cat = guessCategory(text);
+  const unit = nameFromQuick ? guessUnit(text) : unitInput.value;
+  const qty = Math.max(1, Number(qtyInput.value||1));
+  const existing = state.items.find(i=>!i.done && normalize(i.text)===normalize(text) && i.unit===unit);
+  if(existing) existing.qty += qty;
+  else state.items.push({
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
+    text, category:cat, unit, qty, done:false, created:new Date().toISOString()
+  });
+  state.customWords[normalize(text)] = cat;
+  itemInput.value="";
+  qtyInput.value=1;
+  updateDetection();
+  save();
+  render();
+  toastMsg("Přidáno: "+text);
+}
+function toggle(id){
+  const i = state.items.find(x=>x.id===id);
+  if(!i) return;
+  i.done = !i.done;
+  save(); render();
+}
+function changeQty(id,d){
+  const i = state.items.find(x=>x.id===id);
+  if(!i) return;
+  i.qty = Math.max(1, Number(i.qty||1)+d);
+  save(); render();
+}
+function removeItem(id){
+  state.items = state.items.filter(x=>x.id!==id);
+  save(); render();
+}
+function clearDone(){
+  if(!state.items.some(i=>i.done)){toastMsg("Nic koupeného tu není");return;}
+  if(confirm("Smazat všechny koupené položky?")){
+    state.items = state.items.filter(i=>!i.done);
+    save(); render();
+  }
+}
+function setView(v){
+  view=v;
+  filterOpen.classList.toggle("active",v==="open");
+  filterAll.classList.toggle("active",v==="all");
+  filterDone.classList.toggle("active",v==="done");
+  render();
+}
+function showPage(p){
+  page=p;
+  navList.classList.toggle("active",p==="list");
+  navFast.classList.toggle("active",p==="fast");
+  navDict.classList.toggle("active",p==="dict");
+  addCard.classList.toggle("hidden",p==="dict");
+  categoriesCard.classList.toggle("hidden",p!=="dict");
+  render();
+}
+function visibleItems(){
+  const q = normalize(searchInput.value);
+  let arr = state.items.slice();
+  if(view==="open") arr = arr.filter(i=>!i.done);
+  if(view==="done") arr = arr.filter(i=>i.done);
+  if(q) arr = arr.filter(i=>normalize(i.text).includes(q) || normalize(i.category).includes(q));
+  return arr;
+}
+function renderStats(){
+  const open = state.items.filter(i=>!i.done);
+  const done = state.items.filter(i=>i.done);
+  const cats = new Set(open.map(i=>i.category)).size;
+  statOpen.textContent = open.reduce((s,i)=>s+Number(i.qty||1),0);
+  statDone.textContent = done.reduce((s,i)=>s+Number(i.qty||1),0);
+  statCats.textContent = cats;
+}
+function renderQuick(){
+  const common = ["mléko","rohlíky","chleba","vejce","máslo","sýr","šunka","brambory","banány","jablka","rajčata","okurka","kuře","rýže","těstoviny","toaletní papír","jar","granule"];
+  quickItems.innerHTML = common.map(x=>`<button onclick="addItem('${safeAttr(x)}')">+ ${escapeHtml(x)}</button>`).join("");
+}
+function renderList(){
+  const arr = visibleItems();
+  content.innerHTML = "";
+  if(!arr.length){
+    content.innerHTML = `<section class="card empty">Seznam je prázdný. Napiš položku nahoře a aplikace ji sama zařadí.</section>`;
+    return;
+  }
+  const orderedCats = CATEGORIES.map(c=>c[0]);
+  for(const cat of orderedCats){
+    const items = arr.filter(i=>i.category===cat);
+    if(!items.length) continue;
+    const box = document.createElement("section");
+    box.className = "card group";
+    box.innerHTML = `<div class="group-title"><span>${icon(cat)} ${cat}</span><span class="pill">${items.reduce((s,i)=>s+Number(i.qty||1),0)} ks</span></div>`;
+    items.forEach(i=>{
+      const row = document.createElement("div");
+      row.className = "item"+(i.done?" done":"");
+      row.innerHTML = `
+        <button class="check" onclick="toggle('${i.id}')">${i.done?"✓":"+"}</button>
+        <div>
+          <div class="name">${escapeHtml(i.text)}</div>
+          <div class="meta">${i.qty} ${escapeHtml(i.unit)} · ${icon(i.category)} ${escapeHtml(i.category)}</div>
+        </div>
+        <div class="item-actions">
+          <button class="iconbtn btn-ghost" onclick="changeQty('${i.id}',-1)">−</button>
+          <button class="iconbtn btn-ghost" onclick="changeQty('${i.id}',1)">+</button>
+          <button class="iconbtn btn-danger" onclick="removeItem('${i.id}')">×</button>
+        </div>
+      `;
+      box.appendChild(row);
+    });
+    content.appendChild(box);
+  }
+}
+function renderFast(){
+  const cats = CATEGORIES.filter(c=>GOODS[c[0]] && GOODS[c[0]].length);
+  content.innerHTML = cats.map(([cat,ic])=>`
+    <section class="card group">
+      <div class="group-title"><span>${ic} ${cat}</span><span class="pill">${GOODS[cat].length}</span></div>
+      <div class="quick" style="flex-wrap:wrap;overflow:visible">
+        ${GOODS[cat].slice(0,28).map(x=>`<button onclick="addItem('${safeAttr(x)}')">+ ${escapeHtml(x)}</button>`).join("")}
+      </div>
+    </section>
+  `).join("");
+}
+function renderDict(){
+  const total = Object.values(GOODS).reduce((s,a)=>s+a.length,0) + KEYWORDS.length;
+  dictCount.textContent = total+" slov";
+  categoryOverview.innerHTML = CATEGORIES.map(([cat,ic])=>`
+    <button class="category-chip" onclick="toastMsg('${safeAttr(cat)}: ${GOODS[cat]?.length||0} položek')">
+      ${ic} <b>${cat}</b><br><span style="color:#667085;font-size:12px">${GOODS[cat]?.length||0} položek</span>
+    </button>
+  `).join("");
+  content.innerHTML = "";
+}
+function render(){
+  renderStats();
+  renderQuick();
+  if(page==="list") renderList();
+  if(page==="fast") renderFast();
+  if(page==="dict") renderDict();
+}
+function toastMsg(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),1700);
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+}
+function safeAttr(str){
+  return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g," ");
+}
+
+fillUnits();
+itemInput.addEventListener("input",updateDetection);
+itemInput.addEventListener("keydown",e=>{if(e.key==="Enter")addItem();});
+updateDetection();
+render();
+</script>
+</body>
+</html>
